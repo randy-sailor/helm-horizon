@@ -192,8 +192,16 @@ the validator does not get one printed.
 `render_html.py` regenerates everything on the site that names a particular
 issue, not just the links: the hero headline, lede and gold button; the "By the
 numbers" figures; the featured-story trailer and its rail; the archive strips on
-the home and subscribe pages; the "Data as of" line; and the "Current issue" and
-"Download PDF" links in every page's footer.
+the home and subscribe pages; and the "Current issue" and "Download PDF" links
+and the data-as-of line in every page's footer.
+
+The data-as-of line is found by its place in the footer, not by its wording —
+it is the model's free text. Matching the words "Data as of" held until the
+first December draft wrote "Data verified to 5 November … closed before
+OneWater Marine's fiscal fourth-quarter release"; nothing matched it again, and
+the published December issue, built on that release, went out under it. Six
+other pages had never had their line rewritten at all, and said "late July /
+early August" until December.
 
 It did not always. October published with a gold button reading **"Read the
 September issue"**, September's figures under an October heading, September's

@@ -680,9 +680,38 @@ def current_issue_links(s, ed):
     # "Read the September issue" in gold, on the home page and on the page a
     # reader lands on the moment they confirm their subscription. Both named the
     # wrong month for a month.
-    return re.sub(r'<a class="btn btn--gold" href="/editions/[a-z]+-\d{4}">Read the [A-Za-z]+ issue</a>',
-                  '<a class="btn btn--gold" href="/editions/%s">Read the %s issue</a>'
-                  % (ed['slug'], esc(ed['month'].split()[0])), s)
+    s = re.sub(r'<a class="btn btn--gold" href="/editions/[a-z]+-\d{4}">Read the [A-Za-z]+ issue</a>',
+               '<a class="btn btn--gold" href="/editions/%s">Read the %s issue</a>'
+               % (ed['slug'], esc(ed['month'].split()[0])), s)
+    return data_date_line(s, ed)
+
+
+# The footer's second <span>, the one after the copyright. It holds plain text
+# and nothing else, which is what tells it apart from the copyright span with
+# its nested <span data-year>. The match never crosses </div>, so a page
+# without the line is left alone rather than having something else rewritten.
+FOOTER_DATE = re.compile(
+    r'(<div class="footer__legal">(?:(?!</div>).)*?<span>)([^<]*)(</span>\s*</div>)', re.S)
+
+
+def data_date_line(s, ed):
+    """The "Data as of ..." line in a page's footer, for this edition.
+
+    Found by where it sits, not by what it says. It used to be found by the
+    words "Data as of", which held only until the first December draft wrote
+    "Data verified to 5 November ... closed before OneWater Marine's fiscal
+    fourth-quarter release" — after which nothing matched it again, and the
+    published December issue, built on that very release, went out under a
+    footer saying it had closed before it. The six other pages never had theirs
+    rewritten at all, and said "late July / early August" into December.
+
+    Set with a function rather than a replacement string: data_as_of is written
+    by the model, and a backslash in it would be read as a group reference.
+    """
+    if not ed.get('data_as_of'):
+        return s
+    line = esc(plain(ed['data_as_of']))
+    return FOOTER_DATE.sub(lambda m: m.group(1) + line + m.group(3), s, count=1)
 
 
 def update_archive(ed, path='archive.html'):
@@ -748,9 +777,6 @@ def update_index(ed, path='index.html'):
     s = re.sub(r'(<a href=")/editions/[a-z]+-\d{4}(">Full issue</a>)',
                r'\g<1>/editions/%s\g<2>' % ed['slug'], s, count=1)
     s = current_issue_links(s, ed)
-    if ed.get('data_as_of'):
-        s = re.sub(r'(<span>)Data as of [^<]*(</span>)',
-                   r'\g<1>%s\g<2>' % esc(plain(ed['data_as_of'])), s, count=1)
 
     if s != before:
         open(path, 'w', encoding='utf-8').write(s)
